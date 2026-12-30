@@ -14,18 +14,42 @@ datasource db {
 }
 
 model CaptureClient {
-  id           String    @id @default(uuid())
-  name         String
-  email        String    @unique
-  phone        String
-  message      String
+  id              String   @id @default(uuid())
+  name            String
+  email           String   @unique
+  passwordHash    String
+  phone           String
+  message         String
+  planId          String
+  planName        String
+  planPrice       Float
+  planSupportDays Int
+  planFeatures    String[]
+
+  currentProgress  Int      @default(0) // Armazena o número de etapas concluídas
+  progressMessages String[] // Armazena as mensagens para cada etapa concluída
+
+  // 🔹 Campos novos para o chat:
+  chatMessages   ChatMessage[] @relation("ClientMessages") // Armazena as mensagens do chat
+  lastInteraction DateTime? // Data da última conversa
+
   status       Status    @default(CONTACTED)
   projectValue Float?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   closedAt     DateTime?
-  source       String? // Ex.: 'SITE', 'INSTAGRAM', 'LINKEDIN'
-  notes        String? // Notas adicionais sobre o cliente
+  source       String?
+  notes        String?
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  clientId  String
+  role      String
+  text      String
+  createdAt DateTime @default(now())
+
+  client CaptureClient @relation("ClientMessages", fields: [clientId], references: [id], onDelete: Cascade)
 }
 
 enum Status {
